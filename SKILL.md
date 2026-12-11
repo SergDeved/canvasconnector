@@ -45,4 +45,18 @@ Si el servidor MCP `canvas` está conectado, usa sus herramientas para consultar
 
 | Curso | course_id |
 |---|---|
-| Gestión Financiera | 159478 (Actividad 4 = 1130539) |
+| Gestión Financiera | 159478 (Actividad 4 = 1130539, Actividad 5 = 1130542) |
+| Estadística & Big Data II | 161079 |
+| Fiscalidad | 161904 |
+| Contabilidad de Costes | 161290 |
+| Creatividad e Innovación | 162479 |
+| Dirección en Técnicas de Ventas | 160817 |
+| Dirección Estratégica II | 161247 |
+| Gestión de Recursos Humanos | 161354 |
+| Liderazgo Emprendedor | 161761 |
+| Marketing Digital | 159863 |
+| Planificación y Decisión Empresarial | 172963 |
+| Producción y Operaciones | 161519 |
+| Simulación Comercial | 162614 |
+
+Si un curso no está aquí: `py buscar.py` (o la herramienta MCP `listar_cursos`).
