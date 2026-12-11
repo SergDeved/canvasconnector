@@ -16,7 +16,7 @@ con el navegador, sin descargar archivos uno a uno.
 | Le dices… | Y Claude… |
 |---|---|
 | *¿Qué tengo pendiente?* | Te lista las entregas de todas tus asignaturas, con fecha |
-| *Bájame la actividad 6 de Gestión Financiera* | Descarga el enunciado y la plantilla, te ayuda a resolverla y comprueba que el Excel no tiene errores |
+| *Bájame la actividad ...* | Descarga el enunciado y la plantilla, te ayuda a resolverla y comprueba que el Excel no tiene errores |
 | *Entrégala* | La sube a Canvas y comprueba que ha llegado bien |
 | *¿Qué me comentó el profesor en la práctica 4?* | Te enseña tu nota y los comentarios de corrección |
 | *¿Hay anuncios nuevos?* / *¿Cuándo es el examen?* | Lee los avisos y el calendario del curso |
