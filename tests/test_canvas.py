@@ -267,6 +267,27 @@ class PruebasSync(unittest.TestCase):
     def test_clave_nombre_ignora_copias_y_espacios(self):
         self.assertEqual(self.sync.clave_nombre("Tema  5 Caso (1).pdf"), self.sync.clave_nombre("tema 5 caso.pdf"))
 
+    def test_tema_y_carpeta_de_tarea(self):
+        self.assertEqual(self.sync.tema_de("Módulo 3. Tema 7: coste de capital"), "T7")
+        self.assertIsNone(self.sync.tema_de("Bienvenida"))
+        self.assertEqual(self.sync.carpeta_tarea("Entrega final", "Tema 2"), "T2/Tareas/Entrega final")
+        self.assertEqual(self.sync.carpeta_tarea("EXAMEN 28/10", ""), "Tareas/EXAMEN 28_10")
+
+    def test_carpetas_sin_id_incluye_padres_en_orden(self):
+        indice = {"drive_carpetas": {"": "raiz", "T1": "id1"}}
+        entradas = [{"carpeta": "T1/Tareas/Actividad 1"}, {"carpeta": "T2/Temario"}, {"carpeta": ""}]
+        self.assertEqual(self.sync.carpetas_sin_id(indice, entradas),
+                         ["T2", "T1/Tareas", "T2/Temario", "T1/Tareas/Actividad 1"])
+
+    def test_importar_mapa(self):
+        md = Path(tempfile.mkdtemp()) / "mapa.md"
+        md.write_text("<details><summary><b>OTRA</b></summary>\n| `T1/Temario` | `x` |\n</details>\n"
+                      "<details><summary><b>MI CURSO</b></summary>\n| Carpeta | ID |\n|---|---|\n"
+                      "| `T1/Temario` | `abc\\_1` |\n| `T2/Tareas/Act 2` | `def` |\n</details>", encoding="utf-8")
+        indice = {"drive_carpetas": {}}
+        self.assertEqual(self.sync.importar_mapa(md, "MI CURSO", indice), 2)
+        self.assertEqual(indice["drive_carpetas"], {"T1/Temario": "abc_1", "T2/Tareas/Act 2": "def"})
+
     def test_carpeta_propuesta(self):
         self.assertEqual(self.sync.carpeta_propuesta("Tema 8 Valoración.pptx", "Tema 8. Valoración"), "T8/Temario")
         self.assertEqual(self.sync.carpeta_propuesta("Ejercicios tema 8.docx", "Tema 8"), "T8/Ejercicios")

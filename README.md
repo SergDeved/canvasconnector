@@ -71,8 +71,7 @@ O, si usas git: `git clone https://github.com/SergDeved/canvasconnector.git`
 **Opción fácil, con Claude Code:** abre la carpeta del proyecto en Claude Code y escribe:
 
 ```
-Instálame este proyecto siguiendo el README: crea el entorno, instala las dependencias,
-registra el servidor MCP y la skill, y adapta las rutas a mi PC.
+Instálame este proyecto siguiendo el README.
 ```
 
 Cuando termine, sigue en el paso 4 para pegar tu token tú mismo.
@@ -83,7 +82,11 @@ Cuando termine, sigue en el paso 4 para pegar tu token tú mismo.
 python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
 copy .env.example .env
+.venv\Scripts\python instalar.py
 ```
+
+El último comando instala la skill en Claude Code y conecta el servidor MCP. Si no usas
+Claude, puedes saltártelo.
 
 ### Paso 4. Pega tu token
 
@@ -148,6 +151,25 @@ los ves en la dirección de la página de la tarea en Canvas,
 Las descargas van a la carpeta `actividades\`. Cuando una entrega queda confirmada, su carpeta
 se borra sola (añade `--conservar` si quieres guardarla).
 
+### Bajar y organizar todo el material de una asignatura
+
+Con Claude, pídelo así:
+
+```
+Bájame todo el material de Gestión Financiera de Canvas, organízalo por temas y súbelo a mi Drive
+```
+
+Claude te enseña primero un plan con dónde irá cada archivo y cada tarea, para que lo corrijas.
+Después lo descarga todo en tu PC (temario, ejercicios, enunciados de tareas y lo que entregaste) y
+lo convierte a texto, para que te pueda hacer resúmenes o simulacros de examen con el temario real.
+Por último lo sube a Google Drive creando las carpetas que falten.
+
+Las siguientes veces solo baja lo nuevo y **avisa si un profesor ha cambiado un archivo**, aunque
+tenga el mismo nombre. La versión anterior se guarda por si acaso.
+
+Sin Claude: `.venv\Scripts\python sync.py --curso 159478 --alta "GESTION FINANCIERA"` y después
+`.venv\Scripts\python sync.py --curso 159478 --todo`. La subida a Drive solo funciona a través de Claude.
+
 ---
 
 ## Tu seguridad
@@ -205,23 +227,19 @@ Sí, si la tarea lo permite. Canvas guarda un nuevo intento y la herramienta te 
 | `buscar.py`, `descargar.py`, `entregar.py` | Comandos de línea de comandos |
 | `recalcular.py` | Recalcula un `.xlsx` con Excel (COM) o LibreOffice y lista fórmulas y valores |
 | `mcp_server.py` | Servidor MCP con herramientas de consulta y entrega para Claude |
-| `SKILL.md` | Instrucciones de la skill `canvas-entregas` para Claude Code |
+| `sync.py` | Sincroniza el material del curso: plan editable, descarga, detección de cambios (id, fecha, SHA-256), tareas, conversión a texto y preparación de la subida a Drive |
+| `SKILL.md` | Instrucciones de la skill `canvas-entregas` para Claude Code (genérica; `{{PROYECTO}}` se sustituye al instalar) |
+| `instalar.py` | Instala la skill y registra el servidor MCP. Añade `skill_local.md` (tus notas personales, ignorado por git) si existe |
 | `tests/` | Pruebas contra un Canvas simulado (no necesitan token) |
 | [flujo-entrega-canvas.md](flujo-entrega-canvas.md) | Documento de diseño |
 
-**Servidor MCP:** cambia la ruta por la de tu carpeta.
+**Servidor MCP** (lo registra `instalar.py`): `listar_cursos`, `tareas_pendientes`, `listar_tareas`,
+`ver_tarea`, `listar_modulos`, `buscar_archivos`, `descargar_archivo`, `leer_pagina`, `anuncios`,
+`notas_y_feedback`, `calendario` y `entregar`, que solo envía con `confirmado=True`.
 
-```powershell
-claude mcp add canvas -- C:\ruta\canvasconnector\.venv\Scripts\python.exe C:\ruta\canvasconnector\mcp_server.py
-```
-
-Herramientas: `listar_cursos`, `tareas_pendientes`, `listar_tareas`, `ver_tarea`, `listar_modulos`,
-`buscar_archivos`, `descargar_archivo`, `leer_pagina`, `anuncios`, `notas_y_feedback`, `calendario`
-y `entregar`, que solo envía con `confirmado=True`.
-
-**Skill:** copia `SKILL.md` a `%USERPROFILE%\.claude\skills\canvas-entregas\SKILL.md`. Está escrita
-para el PC del autor: cambia la ruta `E:\canvasconnector`, el nombre y la tabla de ids de cursos
-por los tuyos.
+**Sincronización:** configuración en `sync_config.json` (ver `sync_config.example.json`; se crea
+con `--alta`). Índice por curso en `<espejo>/_sync/<curso>.json`. `python sync.py --help` lista
+todas las opciones.
 
 **Pruebas:**
 

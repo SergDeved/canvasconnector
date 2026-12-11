@@ -1,79 +1,51 @@
 ---
 name: canvas-entregas
-description: Busca, descarga, resuelve y entrega actividades del campus Canvas de la Universidad Europea (campus.europaeducationgroup.es) desde el PC. Úsala cuando Sergio pida ver tareas pendientes, bajar el enunciado o la plantilla de una actividad, rellenar un Excel de una práctica o entregarla en Canvas.
+description: Trabaja con el campus Canvas del alumno desde el PC - ver tareas pendientes, descargar enunciados y plantillas, resolver y entregar actividades (con revisión obligatoria), sincronizar todo el material del curso, convertirlo a texto para estudiar y subirlo a Google Drive. Úsala cuando pidan algo de Canvas, del campus, de una actividad o práctica, de entregar, de bajar o subir el temario, o de organizar los archivos de una asignatura.
 ---
 
-# Entregas en Canvas
+# Canvas: entregas y material del curso
 
-Proyecto: `E:\canvasconnector`. Python: `E:\canvasconnector\.venv\Scripts\python.exe` (abreviado `py` abajo).
-Credenciales en `E:\canvasconnector\.env` (`CANVAS_BASE_URL`, `CANVAS_TOKEN`). Nunca muestres, copies ni subas el token.
+Proyecto: `{{PROYECTO}}`. Python: `{{PROYECTO}}\.venv\Scripts\python.exe` (abreviado `py`; ejecuta los scripts desde la carpeta del proyecto).
+Credenciales en `{{PROYECTO}}\.env` (`CANVAS_BASE_URL`, `CANVAS_TOKEN`). Nunca muestres, copies ni subas el token. Si falta, explica cómo crearlo (README, paso 2) y que lo pegue en `.env`, nunca en `.env.example`.
 
-Si el servidor MCP `canvas` está conectado, usa sus herramientas para consultar (más rápido). Si no, usa los scripts.
+Si el servidor MCP `canvas` está conectado, úsalo para consultar (más rápido). Si no, usa los scripts.
 
-## Flujo
+## A. Entregar una actividad
 
-1. **Localizar la actividad**
-   - `py buscar.py` → cursos activos y todo lo pendiente.
-   - `py buscar.py --curso 159478 --texto "practica 4"` → id de la tarea.
-   - `py buscar.py --curso 159478 --tarea 1130539` → enunciado, rúbrica, extensiones, estado.
-2. **Descargar enunciado y plantilla**
-   - `py descargar.py --curso 159478 --tarea 1130539` → `actividades/<tarea>/enunciado.md` + adjuntos.
-   - Lee `enunciado.md` y abre la plantilla con openpyxl para ver hojas, celdas de entrada y huecos de resultado.
-3. **Resolver la plantilla**
-   - Copia la plantilla a `actividades/<tarea>/actividad_practica_{N}_sergioBlanco.xlsx`.
-   - Escribe **fórmulas** (no valores) solo en las celdas que pide el enunciado. Respeta formato, hojas y textos de la plantilla.
-   - `py recalcular.py <archivo.xlsx>` → recalcula con Excel y lista cada fórmula con su valor. Código 4 = hay celdas con error (#DIV/0!, #REF!...): corrígelas.
-   - Comprueba los resultados con un cálculo independiente en Python cuando sea posible.
-4. **Revisión obligatoria (puerta)**
-   - Resume a Sergio los resultados clave y la ruta del archivo; `py recalcular.py <archivo> --sin-recalcular --abrir` lo abre en Excel.
-   - **No entregues** hasta que Sergio diga explícitamente que se entregue. Un "ok" a otra cosa no vale.
-5. **Ensayo de entrega** (no envía nada)
-   - `py entregar.py --curso C --tarea T --archivo <ruta>` → comprueba extensión, tipo de entrega y bloqueo.
-6. **Entregar y verificar** (solo tras el "sí")
-   - `py entregar.py --curso C --tarea T --archivo <ruta> --entregar`
-   - Informa de `estado`, fecha de entrega y nombre/tamaño del archivo que Canvas registra. Código 3 = Canvas no la confirma: díselo y que la revise en el campus.
-   - Si la entrega queda verificada, se borra sola la carpeta `actividades/<tarea>/` (Sergio ya tiene los archivos en Drive). Si falla la verificación, no se borra nada. Usa `--conservar` solo si Sergio pide guardarla. Si el Excel sigue abierto, el borrado falla: pide que lo cierre y bórrala después.
-   - `py entregar.py --curso C --tarea T --verificar` consulta el estado en cualquier momento.
+1. **Localizar**: `py buscar.py` (cursos y pendientes) · `py buscar.py --curso C --texto "practica 4"` · `py buscar.py --curso C --tarea T` (enunciado, rúbrica, extensiones, estado).
+2. **Descargar**: `py descargar.py --curso C --tarea T` → `actividades/<tarea>/enunciado.md` + adjuntos. Abre la plantilla con openpyxl para ver hojas, celdas de entrada (con relleno de color) y huecos de resultado.
+3. **Resolver**: copia la plantilla a `actividades/<tarea>/actividad_practica_{N}_<nombre del alumno>.xlsx`. Escribe **fórmulas** (no valores) solo donde pide el enunciado; datos en las celdas de entrada; respeta formato y textos. `py recalcular.py <archivo>` recalcula con Excel y lista fórmula → valor (código 4 = celdas con error: corrígelas). Comprueba los resultados con un cálculo independiente.
+4. **Revisión obligatoria**: resume los resultados y la ruta; `py recalcular.py <archivo> --sin-recalcular --abrir`. **No entregues** hasta que el alumno diga explícitamente que se entregue.
+5. **Ensayo** (no envía nada): `py entregar.py --curso C --tarea T --archivo <ruta>`.
+6. **Entregar** (solo tras el "sí"): mismo comando con `--entregar`. Informa de estado, fecha y archivo registrado. Código 3 = Canvas no la confirma. Si queda verificada se borra `actividades/<tarea>/` (salvo `--conservar`; si el Excel está abierto el borrado falla: que lo cierre).
 
-## Sincronizar el temario (estudiar, simulacros, repasar)
+## B. Sincronizar el material del curso
 
-Copia local: `C:\Users\Anonimo\Documents\Canvas\<ASIGNATURA>\` (estructura `Tn/Temario|Ejercicios|Anexos|Tareas`).
-Mapa en Drive: `EUV/TERCERO/S1/ESTRUCTURA_DRIVE_CANVAS.md` (id `1ZXT4UjaHlVtgA_TaIN5McyGMzbL_t98y`). Cursos e ids de Drive en `sync_config.json`.
-Sergio NO tiene Drive en el PC: lo que haya que subir se sube con el conector de Google Drive.
+Configuración en `sync_config.json` (carpeta local raíz `espejo` y cursos). Índice por curso en `<espejo>/_sync/<curso>.json`.
 
-1. `py sync.py --curso C` → informe sin descargar: nuevos, actualizados (mismo id con otro tamaño/fecha, o id nuevo con el mismo nombre = reemplazo), retirados.
-2. `py sync.py --curso C --descargar` → baja lo nuevo a la carpeta propuesta y lo actualizado encima (la versión anterior queda en `Canvas\_sync\versiones\`; si el SHA-256 coincide, solo cambiaron metadatos). Revisa que la carpeta propuesta para lo nuevo encaja con las reglas del mapa de Drive; si no, muévelo.
-3. `py sync.py --curso C --texto` → `_Texto\<carpeta>.md` por tema (PDF, PPTX, DOCX, DOC, XLSX, enunciados). Solo regenera lo que cambió. PDF escaneados quedan marcados: si hacen falta, renderízalos a imagen y léelos.
-4. Subir a Drive lo pendiente (`--pendientes-drive`):
-   - El conector solo envía por referencia archivos del proyecto: copia a `E:\canvasconnector\.subida\` y usa `create_file` con `base64Content = sha256:<hash>:E:/canvasconnector/.subida/<nombre>` y `disableConversionToGoogleType: true`.
-   - Textos → carpeta `_Texto` del curso (`texto_drive_id` en `sync_config.json`). Archivos de Canvas → su carpeta según la sección 4 del mapa de Drive. Límite ≈ 7,5 MB por archivo.
-   - Un archivo que ya estaba en Drive y ha cambiado: sube el nuevo y manda el viejo a la papelera (`trash_file` con el id guardado en el índice).
-   - Después: `py sync.py --curso C --marcar-subido "<ruta relativa>" --drive-id <id>` y borra `.subida\`.
-5. Para estudiar, lee los `_Texto\Tn.md` (local o en Drive) en vez de los binarios.
+- **Alta de una asignatura**: `py sync.py --curso C --alta "NOMBRE CARPETA" [--drive-id ID_CARPETA_DRIVE]`. Si ya tiene carpetas en Drive con ids en un mapa `.md` (tablas `| \`ruta\` | \`id\` |` dentro de `<details><summary><b>NOMBRE</b>`), impórtalos con `--importar-mapa <md>`.
+- **Informe** (no baja nada): `py sync.py --curso C` → archivos nuevos, actualizados (mismo id con otro tamaño/fecha, o id nuevo con el mismo nombre = el profesor lo reemplazó) y retirados.
+- **Desde cero o con muchos cambios**: `py sync.py --curso C --plan` → `<espejo>/_sync/<curso>_plan.json` con el destino propuesto de cada archivo y tarea. **Revísalo y corrígelo** según cómo organiza el alumno sus carpetas (pregúntale si no lo sabes): `Tn/Temario|Ejercicios|Anexos`, `Tn/Tareas/<tarea>`; `"-"` = no descargar. Luego `py sync.py --curso C --todo`.
+- **Mantenimiento**: `py sync.py --curso C --todo` → baja lo nuevo, actualiza lo cambiado (versión anterior en `_sync/versiones/`; si el SHA-256 coincide solo cambiaron metadatos), baja tareas nuevas (`Enunciado.html`, adjuntos y `Mi entrega/` con lo que entregó el alumno) y regenera `_Texto/<tema>.md`.
+- Tareas de una copia local previa: la primera vez se registran sin duplicar carpetas; las que no encuentre salen con `?`.
+- No se descargan cuestionarios ni exámenes de tipo quiz.
+
+## C. Subir a Google Drive (conector de Google Drive)
+
+1. `py sync.py --curso C --preparar-subida` → JSON con `carpetas_a_crear`, `raiz_drive_id` y `archivos` (cada uno con `carpeta_drive_id`, `referencia`, `drive_id_anterior`, `demasiado_grande`).
+2. Si `raiz_drive_id` es null: busca o crea la carpeta de la asignatura en Drive y `py sync.py --curso C --registrar-carpeta "" --drive-id ID`.
+3. Por cada carpeta de `carpetas_a_crear` (en orden): busca en Drive `parentId = '<id del padre>' and title = '<nombre>'`; si no existe, `create_file` con `contentMimeType: application/vnd.google-apps.folder`. Registra cada una: `--registrar-carpeta "<ruta>" --drive-id ID`.
+4. Por cada archivo: `create_file` con `title`, `parentId`, `contentMimeType` = `mime`, `base64Content` = `referencia` y `disableConversionToGoogleType: true`. Si tenía `drive_id_anterior`, manda el antiguo a la papelera con `trash_file`. Después `py sync.py --curso C --marcar-subido "<ruta>" --drive-id <id nuevo>`.
+5. `demasiado_grande` (> 7,5 MB): no lo subas; avisa al alumno para que lo suba a mano.
+6. Al terminar, borra la carpeta `.subida` del proyecto. Para muchos archivos, avisa antes de cuántas subidas son.
+
+## D. Estudiar
+
+Lee `<espejo>/<asignatura>/_Texto/Tn.md` (o los de Drive) en vez de los binarios. Los PDF escaneados aparecen marcados: si hacen falta, renderízalos a imagen y léelos. Sirve para resúmenes, simulacros de examen con el temario real, o buscar en qué tema se explica algo.
 
 ## Límites
 
-- Nada en nombre de Sergio (entregas, foros, mensajes) sin su "sí" explícito.
-- No automatizar cuestionarios ni exámenes (quizzes).
-- Si la tarea ya está entregada, avisa de que se creará un nuevo intento antes de entregar.
-- Errores: 401 = token caducado (que cree otro); 403 = sin permiso o tarea bloqueada; 422 = tipo de entrega no permitido.
-
-## Ids conocidos
-
-| Curso | course_id |
-|---|---|
-| Gestión Financiera | 159478 (Actividad 4 = 1130539, Actividad 5 = 1130542) |
-| Estadística & Big Data II | 161079 |
-| Fiscalidad | 161904 |
-| Contabilidad de Costes | 161290 |
-| Creatividad e Innovación | 162479 |
-| Dirección en Técnicas de Ventas | 160817 |
-| Dirección Estratégica II | 161247 |
-| Gestión de Recursos Humanos | 161354 |
-| Liderazgo Emprendedor | 161761 |
-| Marketing Digital | 159863 |
-| Planificación y Decisión Empresarial | 172963 |
-| Producción y Operaciones | 161519 |
-| Simulación Comercial | 162614 |
-
-Si un curso no está aquí: `py buscar.py` (o la herramienta MCP `listar_cursos`).
+- Nada en nombre del alumno (entregas, foros, mensajes) sin su "sí" explícito.
+- No resolver ni automatizar cuestionarios o exámenes de Canvas: es fraude académico. Sí ayudar a prepararlos.
+- Si una tarea ya está entregada, avisa de que se creará un nuevo intento.
+- Errores: 401 = token caducado; 403 = sin permiso o tarea bloqueada; 422 = tipo de entrega no permitido.
