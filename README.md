@@ -1,78 +1,235 @@
 # canvasconnector
 
-Herramientas para trabajar con un campus **Canvas LMS** desde el PC usando su API REST:
-localizar tareas, descargar enunciados y plantillas, recalcular el Excel resuelto y
-entregarlo con una revisión obligatoria antes de enviar nada. Incluye un servidor **MCP**
-para que Claude (Claude Code o la app de escritorio) consulte el campus con herramientas nativas.
+**Entrega tus actividades de Canvas en segundos, sin pelearte con el navegador.**
 
-El diseño completo está en [flujo-entrega-canvas.md](flujo-entrega-canvas.md).
+Si tu universidad usa **Canvas** como campus virtual, esta herramienta te deja hacerlo todo
+desde tu ordenador: ver lo que tienes pendiente, descargar el enunciado y la plantilla,
+preparar tu Excel y entregarlo. Funciona sola con unos comandos, y aún mejor con
+[Claude Code](https://claude.com/claude-code): se lo pides en tu idioma y lo hace por ti.
 
-## Instalación (Windows)
+> **Tranquilo: nunca entrega nada sin tu permiso.** Antes de enviar, siempre te enseña el
+> resultado y espera a que digas "entrégalo".
+
+---
+
+## ¿Qué puedes hacer con ella?
+
+- **Ver qué tienes pendiente** en todas tus asignaturas a la vez, con fechas.
+- **Bajar el enunciado y las plantillas** de una actividad a una carpeta de tu PC.
+- **Revisar tu Excel**: lo recalcula y te avisa si alguna fórmula da error (`#DIV/0!`, `#REF!`…).
+- **Entregar la actividad** y comprobar que Canvas la ha recibido bien.
+- **Consultar el campus** con Claude: anuncios del profesor, notas y comentarios de corrección,
+  fechas de examen, buscar un PDF del temario…
+- **Limpiar después**: cuando la entrega queda confirmada, borra los archivos de trabajo.
+
+Con Claude Code basta con pedirlo así:
+
+```
+¿Qué tengo pendiente esta semana?
+Bájame la actividad práctica 6 de Gestión Financiera y ayúdame a resolverla
+¿Qué me comentó el profesor en la actividad 4?
+¿Hay anuncios nuevos en Fiscalidad?
+```
+
+---
+
+## Qué necesitas
+
+| | |
+|---|---|
+| Un ordenador con **Windows** | En Mac o Linux funciona casi todo, pero está pensado para Windows |
+| **Python 3.11 o superior** | Descárgalo gratis de [python.org](https://www.python.org/downloads/). Al instalarlo, marca *"Add Python to PATH"* |
+| **Microsoft Excel** o **LibreOffice** | Solo para recalcular fórmulas. Si no tienes ninguno, lo demás funciona igual |
+| Tu **token de Canvas** | Una "contraseña" para programas. Abajo te explico cómo sacarlo en 1 minuto |
+| *(Opcional)* **Claude Code** | Para pedírselo todo hablando en vez de escribir comandos |
+
+---
+
+## Instalación
+
+### Paso 1. Descarga el proyecto
+
+Pulsa el botón verde **Code → Download ZIP** de esta página y descomprímelo donde quieras
+(por ejemplo, en `Documentos\canvasconnector`).
+
+O, si usas git: `git clone https://github.com/SergDeved/canvasconnector.git`
+
+### Paso 2. Saca tu token de Canvas
+
+1. Entra en tu campus de Canvas.
+2. Ve a **Cuenta → Configuración**.
+3. Baja hasta **Tokens de acceso aprobados** y pulsa **+ Nuevo token de acceso**.
+4. Escribe para qué es (por ejemplo, "canvasconnector") y **ponle fecha de caducidad**
+   (por ejemplo, el final del curso).
+5. Copia el token que aparece. **Solo se muestra una vez.**
+
+> Si no te aparece la opción, tu universidad la tiene desactivada y esta herramienta no
+> podrá conectarse.
+
+### Paso 3. Instala la herramienta
+
+**Opción fácil, con Claude Code:** abre la carpeta del proyecto en Claude Code y escribe:
+
+```
+Instálame este proyecto siguiendo el README: crea el entorno, instala las dependencias,
+registra el servidor MCP y la skill, y adapta las rutas a mi PC.
+```
+
+Cuando termine, sigue en el paso 4 para pegar tu token tú mismo.
+
+**Opción manual:** abre una terminal (PowerShell) dentro de la carpeta del proyecto y ejecuta:
 
 ```powershell
 python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
-copy .env.example .env      # y rellena CANVAS_TOKEN
+copy .env.example .env
 ```
 
-**Token:** Canvas → Cuenta → Configuración → *Tokens de acceso aprobados* → *+ Nuevo token de acceso*.
-Ponle fecha de caducidad. Da acceso a toda tu cuenta: guárdalo solo en `.env` (ignorado por git)
-y revócalo al acabar el curso.
+### Paso 4. Pega tu token
 
-Para recalcular fórmulas hace falta Microsoft Excel o LibreOffice.
+Abre el archivo **`.env`** (no `.env.example`) con el Bloc de notas y déjalo así:
 
-## Uso
+```
+CANVAS_BASE_URL=https://tu-campus.instructure.com
+CANVAS_TOKEN=pega_aqui_tu_token
+```
+
+En `CANVAS_BASE_URL` pon la dirección de tu campus, la que ves en el navegador al entrar
+en Canvas, sin nada detrás del dominio.
+
+> **No pegues el token en `.env.example`**: ese archivo se sube a GitHub. `.env` es privado
+> y nunca se sube.
+
+### Paso 5. Comprueba que funciona
 
 ```powershell
-$py = ".venv\Scripts\python"
-& $py buscar.py                                        # cursos activos y todo lo pendiente
-& $py buscar.py --curso 159478                         # tareas sin entregar del curso
-& $py buscar.py --curso 159478 --tarea 1130539         # enunciado, rúbrica y estado
-& $py descargar.py --curso 159478 --tarea 1130539      # enunciado.md + adjuntos en actividades/
-& $py recalcular.py actividades\...\archivo.xlsx       # recalcula con Excel y muestra resultados
-& $py entregar.py --curso 159478 --tarea 1130539 --archivo actividades\...\archivo.xlsx            # ensayo
-& $py entregar.py --curso 159478 --tarea 1130539 --archivo actividades\...\archivo.xlsx --entregar # entrega real
-& $py entregar.py --curso 159478 --tarea 1130539 --verificar                                      # estado
+.venv\Scripts\python buscar.py
 ```
 
-`entregar.py` sin `--entregar` no hace ninguna petición POST. Antes de subir comprueba que la
-tarea admite archivos, que la extensión está permitida y que no está bloqueada; después verifica
-estado, fecha y nombre/tamaño del archivo registrado. Si la entrega queda verificada, borra la
-carpeta de trabajo `actividades/<tarea>/` (nunca nada fuera de `actividades/`); con `--conservar`
-la mantiene.
+Si ves la lista de tus asignaturas, ¡ya está! 🎉
 
-| Código de salida | Significado |
+---
+
+## Cómo se usa
+
+### Con Claude Code (recomendado)
+
+Habla con Claude con normalidad, o llama a la skill por su nombre para asegurarte de que la usa:
+
+```
+/canvas-entregas ¿qué tengo pendiente?
+/canvas-entregas descarga y resuelve la actividad práctica 6
+```
+
+Claude seguirá siempre el mismo camino:
+
+1. Busca la actividad y descarga el enunciado y la plantilla.
+2. La prepara y comprueba que no haya errores.
+3. **Te enseña el resultado y te abre el Excel para que lo revises.**
+4. Solo cuando le dices *"entrégala"*, la sube y confirma con Canvas que ha llegado bien.
+
+### Sin Claude, con comandos
+
+Abre PowerShell en la carpeta del proyecto. Cambia los números por los de tu curso y tu tarea:
+los ves en la dirección de la página de la tarea en Canvas,
+`.../courses/`**`159478`**`/assignments/`**`1130539`**.
+
+| Quiero… | Comando |
 |---|---|
-| 0 | correcto |
-| 1 | error de Canvas o de configuración (401 token caducado, 403 sin permiso, 422 no permitido…) |
-| 2 | la entrega no es posible (extensión, tarea cerrada, tipo de entrega) |
-| 3 | se envió pero Canvas no confirma la entrega: revisar en el campus |
-| 4 | (`recalcular.py`) hay celdas con error de fórmula |
+| Ver mis asignaturas y lo pendiente | `.venv\Scripts\python buscar.py` |
+| Ver las tareas de una asignatura | `.venv\Scripts\python buscar.py --curso 159478` |
+| Leer el enunciado de una tarea | `.venv\Scripts\python buscar.py --curso 159478 --tarea 1130539` |
+| Descargar enunciado y plantillas | `.venv\Scripts\python descargar.py --curso 159478 --tarea 1130539` |
+| Revisar mi Excel (recalcular y ver resultados) | `.venv\Scripts\python recalcular.py "ruta\al\archivo.xlsx" --abrir` |
+| Comprobar si se puede entregar (no envía nada) | `.venv\Scripts\python entregar.py --curso 159478 --tarea 1130539 --archivo "ruta\al\archivo.xlsx"` |
+| **Entregar de verdad** | lo mismo que arriba, añadiendo `--entregar` al final |
+| Ver si mi entrega ha llegado | `.venv\Scripts\python entregar.py --curso 159478 --tarea 1130539 --verificar` |
 
-## Servidor MCP
+Las descargas van a la carpeta `actividades\`. Cuando una entrega queda confirmada, su carpeta
+se borra sola (añade `--conservar` si quieres guardarla).
+
+---
+
+## Tu seguridad
+
+- **El token es como tu contraseña de Canvas.** No lo compartas, no lo pegues en chats y no lo
+  subas a ningún sitio. Solo debe estar en el archivo `.env`.
+- **Ponle fecha de caducidad** y bórralo en Canvas (Cuenta → Configuración) cuando acabe el curso
+  o si crees que alguien lo ha visto.
+- Todo funciona **en tu ordenador**: tus archivos y tu token no pasan por ningún servidor
+  de terceros, solo por el de tu universidad.
+
+---
+
+## Uso responsable
+
+Esta herramienta te ahorra el trabajo mecánico: descargar, subir y comprobar. **El aprendizaje
+sigue siendo tuyo.** Revisa siempre lo que entregas y consulta las normas de tu universidad sobre
+el uso de IA en las actividades.
+
+**No hace cuestionarios ni exámenes de Canvas, ni lo hará.** Responder una evaluación en nombre
+de otra persona es fraude académico.
+
+---
+
+## Preguntas frecuentes
+
+**Me sale "Faltan CANVAS_BASE_URL o CANVAS_TOKEN".**
+No has creado el archivo `.env` o está vacío. Repite los pasos 3 y 4.
+
+**Me sale "HTTP 401".**
+El token ha caducado o está mal copiado. Crea uno nuevo en Canvas y pégalo en `.env`.
+
+**Me sale "HTTP 403".**
+No tienes permiso para esa acción, o la tarea está cerrada.
+
+**Me sale "Extensión no permitida".**
+La tarea solo acepta ciertos tipos de archivo. El mensaje te dice cuáles.
+
+**No se borra la carpeta después de entregar.**
+Seguramente tienes el Excel abierto. Ciérralo y borra la carpeta a mano. La entrega está hecha.
+
+**¿Puedo entregar una tarea dos veces?**
+Sí, si la tarea lo permite. Canvas guarda un nuevo intento y la herramienta te avisa antes.
+
+---
+
+## Para desarrolladores
+
+<details>
+<summary>Estructura, servidor MCP y pruebas</summary>
+
+| Archivo | Qué hace |
+|---|---|
+| `canvas.py` | Cliente de la API REST de Canvas: paginación, caché, errores legibles y subida de archivos en 3 pasos |
+| `buscar.py`, `descargar.py`, `entregar.py` | Comandos de línea de comandos |
+| `recalcular.py` | Recalcula un `.xlsx` con Excel (COM) o LibreOffice y lista fórmulas y valores |
+| `mcp_server.py` | Servidor MCP con herramientas de consulta y entrega para Claude |
+| `SKILL.md` | Instrucciones de la skill `canvas-entregas` para Claude Code |
+| `tests/` | Pruebas contra un Canvas simulado (no necesitan token) |
+| [flujo-entrega-canvas.md](flujo-entrega-canvas.md) | Documento de diseño |
+
+**Servidor MCP:** cambia la ruta por la de tu carpeta.
 
 ```powershell
-claude mcp add canvas -- E:\canvasconnector\.venv\Scripts\python.exe E:\canvasconnector\mcp_server.py
+claude mcp add canvas -- C:\ruta\canvasconnector\.venv\Scripts\python.exe C:\ruta\canvasconnector\mcp_server.py
 ```
 
 Herramientas: `listar_cursos`, `tareas_pendientes`, `listar_tareas`, `ver_tarea`, `listar_modulos`,
 `buscar_archivos`, `descargar_archivo`, `leer_pagina`, `anuncios`, `notas_y_feedback`, `calendario`
-(solo lectura) y `entregar`, que sin `confirmado=True` solo devuelve el plan.
+y `entregar`, que solo envía con `confirmado=True`.
 
-## Skill para Claude Code
+**Skill:** copia `SKILL.md` a `%USERPROFILE%\.claude\skills\canvas-entregas\SKILL.md`. Está escrita
+para el PC del autor: cambia la ruta `E:\canvasconnector`, el nombre y la tabla de ids de cursos
+por los tuyos.
 
-[SKILL.md](SKILL.md) describe el flujo y la puerta de revisión. Para instalarla, cópiala a
-`%USERPROFILE%\.claude\skills\canvas-entregas\SKILL.md`.
-
-## Pruebas
+**Pruebas:**
 
 ```powershell
 .venv\Scripts\python -m unittest discover -s tests -v
 ```
 
-Usan un Canvas simulado: no necesitan token ni conexión.
+**Códigos de salida:** 0 correcto · 1 error de Canvas o de configuración · 2 no se puede entregar ·
+3 enviada pero sin confirmar · 4 celdas con error en el Excel.
 
-## Límites
-
-- Nada se envía en nombre del alumno sin su confirmación explícita.
-- No automatiza cuestionarios ni exámenes.
+</details>
