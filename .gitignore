@@ -1,6 +1,7 @@
 # Secretos (token de Canvas)
 .env
 .env.*
+!.env.example
 
 # Python
 __pycache__/
@@ -10,3 +11,4 @@ __pycache__/
 # Descargas y entregas locales
 actividades/
 Cursos/
+descargas/
