@@ -208,6 +208,31 @@ class PruebasCanvas(unittest.TestCase):
         self.assertIn("ENSAYO", r.stdout)
         self.assertEqual(self.posts(), [])
 
+    def test_borrado_solo_dentro_de_actividades(self):
+        raiz_original = canvas.RAIZ
+        canvas.RAIZ = Path(self.tmp.name)
+        try:
+            act = Path(self.tmp.name) / "actividades" / "actividad-x"
+            act.mkdir(parents=True)
+            archivo = act / "entrega.xlsx"
+            archivo.write_bytes(b"x")
+            otra = Path(self.tmp.name) / "actividades" / "actividad-y"
+            otra.mkdir()
+            # Fuera de actividades/ o directamente en su raíz: no se borra nada.
+            self.assertIsNone(canvas.carpeta_actividad(self.xlsx))
+            suelto = Path(self.tmp.name) / "actividades" / "suelto.xlsx"
+            suelto.write_bytes(b"x")
+            self.assertIsNone(canvas.carpeta_actividad(suelto))
+            self.assertIn("no se borra", canvas.borrar_carpeta_actividad(self.xlsx))
+            self.assertTrue(self.xlsx.exists())
+            # Dentro: borra solo la carpeta de esa actividad.
+            canvas.borrar_carpeta_actividad(archivo)
+            self.assertFalse(act.exists())
+            self.assertTrue(otra.exists())
+            self.assertTrue(suelto.exists())
+        finally:
+            canvas.RAIZ = raiz_original
+
     def test_html_a_texto(self):
         t = canvas.html_a_texto("<h2>Hola</h2><ul><li>uno</li><li>dos&nbsp;tres</li></ul>")
         self.assertIn("- uno", t)

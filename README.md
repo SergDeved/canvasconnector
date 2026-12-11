@@ -37,7 +37,9 @@ $py = ".venv\Scripts\python"
 
 `entregar.py` sin `--entregar` no hace ninguna petición POST. Antes de subir comprueba que la
 tarea admite archivos, que la extensión está permitida y que no está bloqueada; después verifica
-estado, fecha y nombre/tamaño del archivo registrado.
+estado, fecha y nombre/tamaño del archivo registrado. Si la entrega queda verificada, borra la
+carpeta de trabajo `actividades/<tarea>/` (nunca nada fuera de `actividades/`); con `--conservar`
+la mantiene.
 
 | Código de salida | Significado |
 |---|---|

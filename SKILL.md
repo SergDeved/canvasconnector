@@ -32,6 +32,7 @@ Si el servidor MCP `canvas` está conectado, usa sus herramientas para consultar
 6. **Entregar y verificar** (solo tras el "sí")
    - `py entregar.py --curso C --tarea T --archivo <ruta> --entregar`
    - Informa de `estado`, fecha de entrega y nombre/tamaño del archivo que Canvas registra. Código 3 = Canvas no la confirma: díselo y que la revise en el campus.
+   - Si la entrega queda verificada, se borra sola la carpeta `actividades/<tarea>/` (Sergio ya tiene los archivos en Drive). Si falla la verificación, no se borra nada. Usa `--conservar` solo si Sergio pide guardarla. Si el Excel sigue abierto, el borrado falla: pide que lo cierre y bórrala después.
    - `py entregar.py --curso C --tarea T --verificar` consulta el estado en cualquier momento.
 
 ## Límites

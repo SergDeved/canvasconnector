@@ -2,6 +2,7 @@
 
 Por defecto es un ENSAYO (dry-run): comprueba todo y no hace ninguna petición POST.
 Solo entrega de verdad con --entregar, después de que el alumno haya revisado el archivo.
+Si la entrega queda verificada, borra su carpeta de actividades/ (salvo con --conservar).
 
   python entregar.py --curso 159478 --tarea 1130539 --archivo actividades/.../x.xlsx
   python entregar.py --curso 159478 --tarea 1130539 --archivo ... --entregar
@@ -11,8 +12,8 @@ import argparse
 import sys
 from pathlib import Path
 
-from canvas import (Canvas, CanvasError, entregar, plan_entrega, preparar_consola,
-                    verificar_entrega)
+from canvas import (Canvas, CanvasError, borrar_carpeta_actividad, entregar, plan_entrega,
+                    preparar_consola, verificar_entrega)
 
 
 def imprimir_verificacion(v: dict) -> None:
@@ -30,6 +31,8 @@ def main() -> int:
     ap.add_argument("--archivo", type=Path)
     ap.add_argument("--entregar", action="store_true",
                     help="entrega de verdad (sin esto solo es un ensayo)")
+    ap.add_argument("--conservar", action="store_true",
+                    help="no borra la carpeta de actividades/ tras una entrega verificada")
     ap.add_argument("--verificar", action="store_true",
                     help="solo muestra el estado actual de la entrega")
     a = ap.parse_args()
@@ -68,6 +71,8 @@ def main() -> int:
                   file=sys.stderr)
             return 3
         print("\nEntrega verificada.")
+        if not a.conservar:
+            print(borrar_carpeta_actividad(a.archivo))
     except CanvasError as e:
         print(f"Error: {e}", file=sys.stderr)
         return 1

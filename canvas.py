@@ -349,6 +349,29 @@ def entregar(cv: Canvas, course_id, assignment_id, ruta: str | Path) -> dict:
     return verificar_entrega(cv, course_id, assignment_id, Path(ruta), archivo["id"])
 
 
+def carpeta_actividad(ruta: str | Path) -> Path | None:
+    """Subcarpeta de actividades/ que contiene el archivo, o None si está fuera de actividades/."""
+    base = (RAIZ / "actividades").resolve()
+    try:
+        relativa = Path(ruta).resolve().relative_to(base)
+    except ValueError:
+        return None
+    return base / relativa.parts[0] if len(relativa.parts) > 1 else None
+
+
+def borrar_carpeta_actividad(ruta: str | Path) -> str:
+    """Borra la carpeta de trabajo de una actividad ya entregada. Nunca toca nada fuera de actividades/."""
+    import shutil
+    carpeta = carpeta_actividad(ruta)
+    if carpeta is None:
+        return "El archivo no está en actividades/: no se borra nada."
+    try:
+        shutil.rmtree(carpeta)
+    except OSError as e:
+        return f"No se pudo borrar {carpeta} ({e}). ¿Está abierto en Excel? Ciérralo y bórrala a mano."
+    return f"Carpeta de trabajo borrada: {carpeta}"
+
+
 def verificar_entrega(cv: Canvas, course_id, assignment_id, ruta: Path | None = None,
                       file_id: int | None = None) -> dict:
     sub = cv.get(f"courses/{course_id}/assignments/{assignment_id}/submissions/self")

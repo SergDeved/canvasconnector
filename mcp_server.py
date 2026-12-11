@@ -174,11 +174,13 @@ def calendario(course_id: int, dias: int = 120) -> list[dict]:
 
 @app.tool(annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=True,
                                       idempotentHint=False, openWorldHint=True))
-def entregar(course_id: int, assignment_id: int, archivo: str, confirmado: bool = False) -> dict:
+def entregar(course_id: int, assignment_id: int, archivo: str, confirmado: bool = False,
+             conservar: bool = False) -> dict:
     """Entrega un archivo local en una tarea. REQUIERE el 'sí' explícito del alumno.
 
     Sin confirmado=True solo devuelve el plan (ensayo) y no envía nada. Usa confirmado=True
     únicamente después de que el alumno haya revisado el archivo y dicho que se entregue.
+    Si la entrega queda verificada, borra su carpeta de actividades/ salvo con conservar=True.
     """
     if not confirmado:
         plan = canvas.plan_entrega(cv(), course_id, assignment_id, archivo)
@@ -186,6 +188,8 @@ def entregar(course_id: int, assignment_id: int, archivo: str, confirmado: bool 
         return plan
     resultado = canvas.entregar(cv(), course_id, assignment_id, archivo)
     resultado["modo"] = "entregado"
+    if resultado["correcta"] and not conservar:
+        resultado["limpieza"] = canvas.borrar_carpeta_actividad(archivo)
     return resultado
 
 
