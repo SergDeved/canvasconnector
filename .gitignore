@@ -1,0 +1,12 @@
+# Secretos (token de Canvas)
+.env
+.env.*
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Descargas y entregas locales
+actividades/
+Cursos/
