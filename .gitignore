@@ -12,3 +12,7 @@ __pycache__/
 actividades/
 Cursos/
 descargas/
+
+# Configuración personal de sincronización
+sync_config.json
+.subida/

@@ -35,6 +35,22 @@ Si el servidor MCP `canvas` está conectado, usa sus herramientas para consultar
    - Si la entrega queda verificada, se borra sola la carpeta `actividades/<tarea>/` (Sergio ya tiene los archivos en Drive). Si falla la verificación, no se borra nada. Usa `--conservar` solo si Sergio pide guardarla. Si el Excel sigue abierto, el borrado falla: pide que lo cierre y bórrala después.
    - `py entregar.py --curso C --tarea T --verificar` consulta el estado en cualquier momento.
 
+## Sincronizar el temario (estudiar, simulacros, repasar)
+
+Copia local: `C:\Users\Anonimo\Documents\Canvas\<ASIGNATURA>\` (estructura `Tn/Temario|Ejercicios|Anexos|Tareas`).
+Mapa en Drive: `EUV/TERCERO/S1/ESTRUCTURA_DRIVE_CANVAS.md` (id `1ZXT4UjaHlVtgA_TaIN5McyGMzbL_t98y`). Cursos e ids de Drive en `sync_config.json`.
+Sergio NO tiene Drive en el PC: lo que haya que subir se sube con el conector de Google Drive.
+
+1. `py sync.py --curso C` → informe sin descargar: nuevos, actualizados (mismo id con otro tamaño/fecha, o id nuevo con el mismo nombre = reemplazo), retirados.
+2. `py sync.py --curso C --descargar` → baja lo nuevo a la carpeta propuesta y lo actualizado encima (la versión anterior queda en `Canvas\_sync\versiones\`; si el SHA-256 coincide, solo cambiaron metadatos). Revisa que la carpeta propuesta para lo nuevo encaja con las reglas del mapa de Drive; si no, muévelo.
+3. `py sync.py --curso C --texto` → `_Texto\<carpeta>.md` por tema (PDF, PPTX, DOCX, DOC, XLSX, enunciados). Solo regenera lo que cambió. PDF escaneados quedan marcados: si hacen falta, renderízalos a imagen y léelos.
+4. Subir a Drive lo pendiente (`--pendientes-drive`):
+   - El conector solo envía por referencia archivos del proyecto: copia a `E:\canvasconnector\.subida\` y usa `create_file` con `base64Content = sha256:<hash>:E:/canvasconnector/.subida/<nombre>` y `disableConversionToGoogleType: true`.
+   - Textos → carpeta `_Texto` del curso (`texto_drive_id` en `sync_config.json`). Archivos de Canvas → su carpeta según la sección 4 del mapa de Drive. Límite ≈ 7,5 MB por archivo.
+   - Un archivo que ya estaba en Drive y ha cambiado: sube el nuevo y manda el viejo a la papelera (`trash_file` con el id guardado en el índice).
+   - Después: `py sync.py --curso C --marcar-subido "<ruta relativa>" --drive-id <id>` y borra `.subida\`.
+5. Para estudiar, lee los `_Texto\Tn.md` (local o en Drive) en vez de los binarios.
+
 ## Límites
 
 - Nada en nombre de Sergio (entregas, foros, mensajes) sin su "sí" explícito.

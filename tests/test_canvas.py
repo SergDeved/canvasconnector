@@ -239,6 +239,40 @@ class PruebasCanvas(unittest.TestCase):
         self.assertIn("dos tres", t)
 
 
+class PruebasSync(unittest.TestCase):
+    def setUp(self):
+        import sync
+        self.sync = sync
+        self.indice = {"archivos": {
+            "1": {"nombre": "Tema 1.pdf", "tamano": 100, "modified_at": "2026-01-01T00:00:00Z", "rutas": ["T1/Temario/Tema 1.pdf"]},
+            "2": {"nombre": "Tema 2.pdf", "tamano": 200, "modified_at": "2026-01-01T00:00:00Z", "rutas": ["T2/Temario/Tema 2.pdf"]},
+            "3": {"nombre": "Viejo.pdf", "tamano": 50, "modified_at": "2026-01-01T00:00:00Z", "rutas": ["T3/Anexos/Viejo.pdf"]},
+            "4": {"nombre": "Tema 4.pdf", "tamano": 400, "modified_at": "2026-01-01T00:00:00Z", "rutas": ["T4/Temario/Tema 4.pdf"]},
+        }}
+
+    def test_detecta_nuevo_actualizado_reemplazado_y_retirado(self):
+        canvas_hoy = [
+            {"id": 1, "display_name": "Tema 1.pdf", "size": 100, "modified_at": "2026-01-01T00:00:00Z"},  # igual
+            {"id": 2, "display_name": "Tema 2.pdf", "size": 210, "modified_at": "2026-03-01T00:00:00Z"},  # mismo id, cambia
+            {"id": 9, "display_name": "Tema 4.pdf", "size": 400, "modified_at": "2026-03-01T00:00:00Z"},  # reemplazo
+            {"id": 7, "display_name": "Nuevo.pdf", "size": 10, "modified_at": "2026-03-01T00:00:00Z"},    # nuevo
+        ]
+        r = self.sync.comparar(canvas_hoy, self.indice)
+        self.assertEqual([f["id"] for f in r["sin_cambios"]], [1])
+        self.assertEqual([f["id"] for f in r["nuevos"]], [7])
+        actualizados = {f["id"]: viejo for f, viejo, _ in r["actualizados"]}
+        self.assertEqual(actualizados, {2: "2", 9: "4"})
+        self.assertEqual([x["nombre"] for x in r["retirados"]], ["Viejo.pdf"])
+
+    def test_clave_nombre_ignora_copias_y_espacios(self):
+        self.assertEqual(self.sync.clave_nombre("Tema  5 Caso (1).pdf"), self.sync.clave_nombre("tema 5 caso.pdf"))
+
+    def test_carpeta_propuesta(self):
+        self.assertEqual(self.sync.carpeta_propuesta("Tema 8 Valoración.pptx", "Tema 8. Valoración"), "T8/Temario")
+        self.assertEqual(self.sync.carpeta_propuesta("Ejercicios tema 8.docx", "Tema 8"), "T8/Ejercicios")
+        self.assertEqual(self.sync.carpeta_propuesta("Lectura.pdf", "Bienvenida"), "_Sin clasificar")
+
+
 class PruebasMCP(unittest.TestCase):
     def test_servidor_registra_herramientas(self):
         import asyncio
