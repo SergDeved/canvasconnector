@@ -109,6 +109,9 @@ def cargar_indice(espejo: Path, curso: int, cfg_curso: dict) -> dict:
     for clave, vacio in (("archivos", {}), ("textos", {}), ("drive", {}), ("pendientes", []),
                          ("drive_carpetas", {})):
         indice.setdefault(clave, vacio)
+    indice["sin_drive"] = not cfg_curso.get("usar_drive", True)
+    if indice["sin_drive"]:
+        indice["pendientes"] = []
     if cfg_curso.get("drive_id"):
         indice["drive_carpetas"].setdefault("", cfg_curso["drive_id"])
     if cfg_curso.get("texto_drive_id"):
@@ -124,6 +127,8 @@ def guardar_indice(espejo: Path, curso: int, indice: dict) -> None:
 
 
 def marcar_pendiente(indice: dict, ruta_rel: str) -> None:
+    if indice.get("sin_drive"):
+        return
     if ruta_rel not in indice["pendientes"]:
         indice["pendientes"].append(ruta_rel)
 
@@ -625,6 +630,8 @@ def main() -> int:
     ap.add_argument("--curso", type=int, required=True)
     ap.add_argument("--alta", metavar="CARPETA", help="da de alta el curso con ese nombre de carpeta")
     ap.add_argument("--espejo", help="con --alta: carpeta local raíz (por defecto Documentos/Canvas)")
+    ap.add_argument("--sin-drive", action="store_true", help="con --alta: solo copia local, sin Google Drive")
+    ap.add_argument("--con-drive", action="store_true", help="con --alta: activa Drive en un curso ya dado de alta")
     ap.add_argument("--plan", action="store_true", help="propone el destino de cada archivo nuevo sin bajar nada")
     ap.add_argument("--descargar", action="store_true", help="baja archivos nuevos y actualizados")
     ap.add_argument("--tareas", action="store_true", help="baja tareas nuevas (enunciado, adjuntos, tu entrega)")
@@ -644,9 +651,18 @@ def main() -> int:
         cfg = leer_config()
         if a.espejo:
             cfg["espejo"] = a.espejo
-        cfg["cursos"][str(a.curso)] = {"carpeta": a.alta, **({"drive_id": a.drive_id} if a.drive_id else {})}
+        curso = cfg["cursos"].get(str(a.curso), {})
+        curso["carpeta"] = a.alta
+        if a.drive_id:
+            curso["drive_id"] = a.drive_id
+        if a.sin_drive:
+            curso["usar_drive"] = False
+        if a.con_drive:
+            curso.pop("usar_drive", None)
+        cfg["cursos"][str(a.curso)] = curso
         guardar_config(cfg)
-        print(f"Curso {a.curso} dado de alta: {Path(cfg['espejo']) / a.alta}")
+        print(f"Curso {a.curso} dado de alta: {Path(cfg['espejo']) / a.alta}"
+              + (" (solo local, sin Drive)" if curso.get("usar_drive") is False else ""))
         return 0
 
     espejo, cfg = cargar_config(a.curso)
@@ -671,6 +687,9 @@ def main() -> int:
         n = importar_mapa(Path(a.importar_mapa), cfg["carpeta"], indice)
         guardar_indice(espejo, a.curso, indice)
         print(f"Importados {n} ids de carpetas de Drive para {cfg['carpeta']}.")
+        return 0
+    if a.preparar_subida and indice["sin_drive"]:
+        print("Este curso está configurado sin Drive: todo queda en la copia local.")
         return 0
     if a.preparar_subida:
         entradas = preparar_subida(base, indice)
@@ -733,8 +752,9 @@ def main() -> int:
             print(f"  {g.name}  ({g.stat().st_size // 1024} KB)")
 
     guardar_indice(espejo, a.curso, indice)
+    print(f"\nCopia local: {base}")
 
-    if indice["pendientes"] or a.pendientes_drive:
+    if not indice["sin_drive"] and (indice["pendientes"] or a.pendientes_drive):
         print(f"\nPendiente de subir a Drive: {len(indice['pendientes'])}")
         for p in indice["pendientes"][:50]:
             print(f"  {p}")

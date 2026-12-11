@@ -167,8 +167,13 @@ Por último lo sube a Google Drive creando las carpetas que falten.
 Las siguientes veces solo baja lo nuevo y **avisa si un profesor ha cambiado un archivo**, aunque
 tenga el mismo nombre. La versión anterior se guarda por si acaso.
 
-Sin Claude: `.venv\Scripts\python sync.py --curso 159478 --alta "GESTION FINANCIERA"` y después
-`.venv\Scripts\python sync.py --curso 159478 --todo`. La subida a Drive solo funciona a través de Claude.
+**¿No usas Google Drive?** No pasa nada: todo se guarda en tu PC, por defecto en
+`Documentos\Canvas`. Díselo a Claude ("sin Drive, solo en local") y no te preguntará más por ello.
+Si usas **OneDrive o Dropbox**, pide que la carpeta esté dentro de la suya y se sincronizará sola.
+
+Sin Claude: `.venv\Scripts\python sync.py --curso 159478 --alta "GESTION FINANCIERA" --sin-drive`
+y después `.venv\Scripts\python sync.py --curso 159478 --todo`. Para elegir otra carpeta, añade
+`--espejo "D:\Uni"` al dar de alta. La subida a Drive solo funciona a través de Claude.
 
 ---
 
