@@ -31,7 +31,7 @@ Tus archivos se guardan en tu ordenador. Si quieres, también en Google Drive.
 ## Qué necesitas
 
 - ✅ Un ordenador con **Windows**.
-- ✅ **[Claude Code](https://claude.com/claude-code)** instalado (la app de escritorio vale).
+- ✅ CLAUDE instalado (la app de escritorio vale).
 - ✅ Que tu universidad use **Canvas** y te deje crear un *token* (lo vemos en el paso 3).
 - ➕ *Opcional:* **Excel**, para que Claude compruebe las fórmulas de tus prácticas.
 - ➕ *Opcional:* **Google Drive** conectado en Claude, si quieres copia en la nube.
